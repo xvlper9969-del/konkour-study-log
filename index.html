@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="کنکور" />
+  <meta name="description" content="Konkour Study Log Analytics — ردیابی و تحلیل مطالعه" />
+  <title>Konkour Study Log</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="main.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- ── TOP BAR ── -->
+    <header class="topbar" id="topbar">
+      <div class="topbar__inner">
+        <div class="topbar__logo">
+          <span class="topbar__logo-mark">K</span>
+          <span class="topbar__logo-text">کنکور</span>
+        </div>
+        <div class="topbar__meta" id="topbar-title">داشبورد</div>
+        <button class="topbar__action" aria-label="تنظیمات">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── SCREENS ── -->
+    <main class="screens" id="screens">
+
+      <!-- ─────────────────────────────────────
+           SCREEN 1 · DASHBOARD
+      ──────────────────────────────────────── -->
+      <section class="screen screen--active" id="screen-dashboard" data-tab="dashboard">
+
+        <!-- Greeting + streak -->
+        <div class="greeting-band">
+          <div class="greeting-band__text">
+            <p class="greeting-band__label">خوش آمدی ↓</p>
+            <h1 class="greeting-band__name">داشبورد مطالعه</h1>
+          </div>
+          <div class="greeting-band__badge">
+            <span class="streak-number" id="dash-streak">۰</span>
+            <span class="streak-label">روز متوالی</span>
+          </div>
+        </div>
+
+        <!-- KPI row: today study time / test count / task status -->
+        <div class="stat-row">
+          <div class="stat-card">
+            <span class="stat-card__icon">⏱</span>
+            <span class="stat-card__value" id="dash-today">—</span>
+            <span class="stat-card__label">مطالعه امروز</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">📝</span>
+            <span class="stat-card__value" id="dash-tests">—</span>
+            <span class="stat-card__label">آزمون امروز</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">✅</span>
+            <span class="stat-card__value" id="dash-tasks-done">—</span>
+            <span class="stat-card__label" id="dash-tasks-label">وظایف</span>
+          </div>
+        </div>
+
+        <!-- Pending tasks for today -->
+        <div class="card card--accent">
+          <div class="card__header">
+            <span class="card__title">وظایف باقی‌مانده امروز</span>
+            <button class="card__link" data-goto="planner">برنامه‌ریز</button>
+          </div>
+          <div id="dash-pending-tasks">
+            <div class="empty-state">
+              <span class="empty-state__icon">🗓</span>
+              <p class="empty-state__text">برنامه‌ای برای امروز ثبت نشده</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini timeline: today's sessions newest-first, max 5 -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">جلسات امروز</span>
+            <button class="card__link" data-goto="history">همه</button>
+          </div>
+          <div id="dash-timeline">
+            <div class="empty-state">
+              <span class="empty-state__icon">📖</span>
+              <p class="empty-state__text">هنوز جلسه‌ای امروز ثبت نشده</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ─────────────────────────────────────
+           SCREEN 2 · PLANNER  (Phase 4 live)
+      ──────────────────────────────────────── -->
+      <section class="screen" id="screen-planner" data-tab="planner">
+
+        <div class="screen-hero">
+          <h2 class="screen-hero__title">برنامه‌ریز</h2>
+          <p class="screen-hero__sub">برنامه هفتگی مطالعه</p>
+        </div>
+
+        <!-- Week summary chips -->
+        <div class="week-summary-bar" id="planner-week-bar">
+          <!-- rendered by JS: 7 chips with done/total counts -->
+        </div>
+
+        <!-- Day accordion list -->
+        <div id="planner-days-list">
+          <!-- rendered by JS: one collapsible section per day -->
+        </div>
+
+        <!-- Weekly notes -->
+        <div class="card" id="planner-notes-card">
+          <div class="card__header">
+            <span class="card__title">یادداشت هفتگی</span>
+            <span class="card__tag" id="planner-notes-saved-label" style="display:none">ذخیره شد ✓</span>
+          </div>
+          <textarea
+            class="field-textarea planner-notes-textarea"
+            id="planner-weekly-notes"
+            rows="4"
+            placeholder="نکات، اهداف یا یادآوری‌های هفتگی…"
+            maxlength="1000"
+          ></textarea>
+        </div>
+
+        <!-- Add Task inline form (shown when + button pressed) -->
+        <div class="card hidden" id="planner-add-card">
+          <div class="card__header">
+            <span class="card__title" id="planner-add-card-title">افزودن وظیفه</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pt-subject">درس <span class="field-required">*</span></label>
+            <div class="subject-row">
+              <select class="field-select" id="pt-subject">
+                <option value="">انتخاب درس…</option>
+              </select>
+              <button type="button" class="btn btn--ghost btn--sm subject-add-btn" id="pt-subject-add-btn" title="افزودن درس جدید">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+            <div class="new-subject-row hidden" id="pt-new-subject-row">
+              <input class="field-input" type="text" id="pt-new-subject" placeholder="نام درس جدید…" maxlength="60" />
+              <button type="button" class="btn btn--primary btn--sm" id="pt-subject-confirm-btn">تأیید</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="pt-subject-cancel-btn">انصراف</button>
+            </div>
+            <span class="field-error" id="pt-err-subject"></span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pt-topic">موضوع <span class="field-required">*</span></label>
+            <input class="field-input" type="text" id="pt-topic" placeholder="مثال: مشتق‌گیری…" maxlength="120" />
+            <span class="field-error" id="pt-err-topic"></span>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button type="button" class="btn btn--primary" id="pt-save-btn" style="flex:1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              ذخیره
+            </button>
+            <button type="button" class="btn btn--ghost" id="pt-cancel-btn" style="flex:1">انصراف</button>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ─────────────────────────────────────
+           SCREEN 3 · ADD SESSION  (live form)
+      ──────────────────────────────────────── -->
+      <section class="screen" id="screen-add" data-tab="add">
+
+        <div class="screen-hero screen-hero--center">
+          <div class="add-icon-ring">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <h2 class="screen-hero__title">ثبت جلسه</h2>
+          <p class="screen-hero__sub">یک جلسه مطالعه جدید اضافه کن</p>
+        </div>
+
+        <!-- ── Toast notification ── -->
+        <div class="toast" id="add-toast" role="alert" aria-live="polite"></div>
+
+        <!-- ── Session Form ── -->
+        <div class="card" id="add-form-card">
+          <div class="card__header"><span class="card__title">اطلاعات جلسه</span></div>
+
+          <!-- Subject row: select + custom input toggle -->
+          <div class="field-group">
+            <label class="field-label" for="f-subject">درس <span class="field-required">*</span></label>
+            <div class="subject-row">
+              <select class="field-select" id="f-subject" name="subject">
+                <option value="">انتخاب درس…</option>
+              </select>
+              <button type="button" class="btn btn--ghost btn--sm subject-add-btn" id="subject-add-btn" title="افزودن درس جدید">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+            <!-- New subject inline input (hidden by default) -->
+            <div class="new-subject-row hidden" id="new-subject-row">
+              <input class="field-input" type="text" id="f-new-subject" placeholder="نام درس جدید…" maxlength="60" />
+              <button type="button" class="btn btn--primary btn--sm" id="subject-confirm-btn">تأیید</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="subject-cancel-btn">انصراف</button>
+            </div>
+            <span class="field-error" id="err-subject"></span>
+          </div>
+
+          <!-- Topic -->
+          <div class="field-group">
+            <label class="field-label" for="f-topic">موضوع <span class="field-required">*</span></label>
+            <input class="field-input" type="text" id="f-topic" name="topic" placeholder="مثال: مشتق‌گیری، حرکت یکنواخت…" maxlength="120" />
+            <span class="field-error" id="err-topic"></span>
+          </div>
+
+          <!-- Time row -->
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="f-start">شروع <span class="field-required">*</span></label>
+              <input class="field-input field-input--time" type="time" id="f-start" name="startTime" />
+              <span class="field-error" id="err-start"></span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="f-end">پایان <span class="field-required">*</span></label>
+              <input class="field-input field-input--time" type="time" id="f-end" name="endTime" />
+              <span class="field-error" id="err-end"></span>
+            </div>
+          </div>
+
+          <!-- Duration display -->
+          <div class="duration-badge-wrap">
+            <span class="duration-badge" id="duration-badge">مدت: —</span>
+          </div>
+
+          <!-- Activity type -->
+          <div class="field-group">
+            <label class="field-label">نوع فعالیت <span class="field-required">*</span></label>
+            <div class="activity-grid" id="activity-grid">
+              <button type="button" class="activity-btn" data-value="study">
+                <span class="activity-btn__icon">📖</span>
+                <span class="activity-btn__label">مطالعه</span>
+              </button>
+              <button type="button" class="activity-btn" data-value="review">
+                <span class="activity-btn__icon">🔁</span>
+                <span class="activity-btn__label">مرور</span>
+              </button>
+              <button type="button" class="activity-btn" data-value="test">
+                <span class="activity-btn__icon">📝</span>
+                <span class="activity-btn__label">آزمون</span>
+              </button>
+              <button type="button" class="activity-btn" data-value="exam">
+                <span class="activity-btn__icon">🏆</span>
+                <span class="activity-btn__label">امتحان</span>
+              </button>
+            </div>
+            <span class="field-error" id="err-activity"></span>
+          </div>
+
+          <!-- Test count (conditional) -->
+          <div class="field-group hidden" id="testcount-group">
+            <label class="field-label" for="f-testcount">تعداد سؤال</label>
+            <input class="field-input" type="number" id="f-testcount" name="testCount" min="0" max="9999" placeholder="مثال: ۳۰" />
+          </div>
+
+          <!-- Note -->
+          <div class="field-group">
+            <label class="field-label" for="f-note">یادداشت <span class="field-optional">(اختیاری)</span></label>
+            <textarea class="field-textarea" id="f-note" name="note" rows="3" placeholder="نکات، دشواری‌ها، منابع…" maxlength="500"></textarea>
+          </div>
+
+          <!-- Submit -->
+          <button type="button" class="btn btn--primary btn--full" id="add-submit-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            ثبت جلسه
+          </button>
+        </div>
+
+      </section>
+
+
+      <!-- ─────────────────────────────────────
+           SCREEN 4 · ANALYSIS  (Phase 5 live)
+      ──────────────────────────────────────── -->
+      <section class="screen" id="screen-analysis" data-tab="analysis">
+
+        <div class="screen-hero">
+          <h2 class="screen-hero__title">تحلیل</h2>
+          <p class="screen-hero__sub">آمار و نمودار عملکرد مطالعه</p>
+        </div>
+
+        <!-- Global time filter -->
+        <div class="an-filter-bar" id="an-filter-bar" role="group" aria-label="بازه زمانی">
+          <button class="an-filter-btn" data-range="1d">۱ روز</button>
+          <button class="an-filter-btn an-filter-btn--active" data-range="1w">۱ هفته</button>
+          <button class="an-filter-btn" data-range="1m">۱ ماه</button>
+          <button class="an-filter-btn" data-range="all">همه</button>
+        </div>
+
+        <!-- KPI row -->
+        <div class="stat-row" id="an-kpi-row">
+          <div class="stat-card">
+            <span class="stat-card__icon">⏱</span>
+            <span class="stat-card__value" id="an-kpi-avg-study">—</span>
+            <span class="stat-card__label">میانگین روزانه</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">📝</span>
+            <span class="stat-card__value" id="an-kpi-avg-tests">—</span>
+            <span class="stat-card__label">میانگین آزمون</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">📅</span>
+            <span class="stat-card__value" id="an-kpi-active-days">—</span>
+            <span class="stat-card__label">روز فعال</span>
+          </div>
+        </div>
+
+        <!-- Trend chart -->
+        <div class="card card--chart" id="an-trend-card">
+          <div class="card__header">
+            <span class="card__title">روند مطالعه</span>
+            <span class="card__tag" id="an-trend-label">۱ هفته</span>
+          </div>
+          <div class="an-chart-wrap">
+            <canvas id="an-trend-canvas"></canvas>
+          </div>
+          <div class="an-chart-empty hidden" id="an-trend-empty">
+            <span class="an-chart-empty__icon">📈</span>
+            <p class="an-chart-empty__text">داده‌ای برای نمایش وجود ندارد</p>
+          </div>
+        </div>
+
+        <!-- Subject distribution -->
+        <div class="card card--chart" id="an-dist-card">
+          <div class="card__header">
+            <span class="card__title">توزیع درس‌ها</span>
+          </div>
+          <div class="an-dist-wrap">
+            <div class="an-pie-wrap">
+              <canvas id="an-dist-canvas"></canvas>
+            </div>
+            <div class="an-dist-legend" id="an-dist-legend"></div>
+          </div>
+          <div class="an-chart-empty hidden" id="an-dist-empty">
+            <span class="an-chart-empty__icon">📚</span>
+            <p class="an-chart-empty__text">داده‌ای برای نمایش وجود ندارد</p>
+          </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="card" id="an-insights-card">
+          <div class="card__header">
+            <span class="card__title">بینش‌ها</span>
+          </div>
+          <div id="an-insights-body">
+            <div class="an-insights-empty">
+              <span class="empty-state__icon">💡</span>
+              <p class="empty-state__text">داده کافی وجود ندارد</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ─────────────────────────────────────
+           SCREEN 5 · HISTORY  (live data)
+      ──────────────────────────────────────── -->
+      <section class="screen" id="screen-history" data-tab="history">
+
+        <div class="screen-hero">
+          <h2 class="screen-hero__title">تاریخچه</h2>
+          <p class="screen-hero__sub">سوابق کامل جلسات مطالعه</p>
+        </div>
+
+        <!-- Search / filter strip -->
+        <div class="filter-strip">
+          <div class="search-box">
+            <svg class="search-box__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input class="search-box__input" type="search" id="history-search" placeholder="جستجو…" />
+          </div>
+          <select class="filter-select" id="history-filter-subject">
+            <option value="">همه درس‌ها</option>
+          </select>
+        </div>
+
+        <!-- Live session list -->
+        <div id="history-list"></div>
+
+      </section>
+
+
+      <!-- ─────────────────────────────────────
+           SCREEN 6 · REPORT  (Phase 6 live)
+      ──────────────────────────────────────── -->
+      <section class="screen" id="screen-report" data-tab="report">
+
+        <div class="screen-hero">
+          <h2 class="screen-hero__title">گزارش</h2>
+          <p class="screen-hero__sub">گزارش روزانه مطالعه</p>
+        </div>
+
+        <!-- Name + date controls -->
+        <div class="card rp-controls-card">
+
+          <!-- User name -->
+          <div class="rp-name-row" id="rp-name-row">
+            <div class="rp-name-display hidden" id="rp-name-display">
+              <span class="rp-name-display__label">نام:</span>
+              <span class="rp-name-display__value" id="rp-name-text"></span>
+              <button class="rp-name-edit-btn" id="rp-name-edit-btn" title="ویرایش نام">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+            </div>
+            <div class="rp-name-input-row" id="rp-name-input-row">
+              <input class="field-input" type="text" id="rp-name-input"
+                     placeholder="نام خود را وارد کنید…" maxlength="60" />
+              <button class="btn btn--primary btn--sm" id="rp-name-save-btn">ذخیره</button>
+            </div>
+          </div>
+
+          <!-- Date picker -->
+          <div class="rp-date-row">
+            <label class="field-label" for="rp-date-input">تاریخ گزارش</label>
+            <input class="field-input" type="date" id="rp-date-input" />
+          </div>
+
+        </div>
+
+        <!-- Report preview area -->
+        <div id="rp-preview-area">
+
+          <!-- empty state (shown when no data) -->
+          <div class="rp-empty hidden" id="rp-empty">
+            <span class="rp-empty__icon">📭</span>
+            <p class="rp-empty__text">هیچ داده‌ای برای این تاریخ وجود ندارد</p>
+          </div>
+
+          <!-- preview content (shown when data exists) -->
+          <div id="rp-content" class="hidden">
+
+            <!-- 1. Header band -->
+            <div class="card rp-header-card">
+              <div class="rp-report-header">
+                <div class="rp-report-header__logo">K</div>
+                <div class="rp-report-header__info">
+                  <span class="rp-report-header__name" id="rp-hdr-name"></span>
+                  <span class="rp-report-header__date" id="rp-hdr-date"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Daily summary KPIs -->
+            <div class="stat-row rp-kpi-row" id="rp-kpi-row">
+              <div class="stat-card">
+                <span class="stat-card__icon">⏱</span>
+                <span class="stat-card__value" id="rp-kpi-time">—</span>
+                <span class="stat-card__label">مطالعه</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-card__icon">📝</span>
+                <span class="stat-card__value" id="rp-kpi-tests">—</span>
+                <span class="stat-card__label">سؤال آزمون</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-card__icon">📚</span>
+                <span class="stat-card__value" id="rp-kpi-sessions">—</span>
+                <span class="stat-card__label">جلسه</span>
+              </div>
+            </div>
+
+            <!-- 3. Timeline -->
+            <div class="card">
+              <div class="card__header"><span class="card__title">خط زمانی</span></div>
+              <div id="rp-timeline"></div>
+            </div>
+
+            <!-- 4. Planner tasks -->
+            <div class="card">
+              <div class="card__header"><span class="card__title">وظایف برنامه</span></div>
+              <div id="rp-tasks"></div>
+            </div>
+
+            <!-- 5. Session details -->
+            <div class="card">
+              <div class="card__header"><span class="card__title">جزئیات جلسات</span></div>
+              <div id="rp-sessions"></div>
+            </div>
+
+          </div><!-- /rp-content -->
+
+        </div><!-- /rp-preview-area -->
+
+        <!-- Export button (always visible, disabled when no data) -->
+        <div class="rp-export-row">
+          <button class="btn btn--primary btn--full rp-export-btn" id="rp-export-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            خروجی PDF
+          </button>
+        </div>
+
+      </section>
+
+    </main><!-- /screens -->
+
+
+    <!-- ═══════════════════════════════════════════
+         EDIT MODAL
+    ════════════════════════════════════════════ -->
+    <div class="modal-backdrop hidden" id="edit-modal-backdrop">
+      <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+
+        <div class="modal__header">
+          <h3 class="modal__title" id="edit-modal-title">ویرایش جلسه</h3>
+          <button class="modal__close" id="edit-modal-close" aria-label="بستن">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal__body">
+
+          <div class="field-group">
+            <label class="field-label" for="e-subject">درس <span class="field-required">*</span></label>
+            <select class="field-select" id="e-subject"></select>
+            <span class="field-error" id="e-err-subject"></span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="e-topic">موضوع <span class="field-required">*</span></label>
+            <input class="field-input" type="text" id="e-topic" maxlength="120" />
+            <span class="field-error" id="e-err-topic"></span>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="e-start">شروع</label>
+              <input class="field-input field-input--time" type="time" id="e-start" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="e-end">پایان</label>
+              <input class="field-input field-input--time" type="time" id="e-end" />
+            </div>
+          </div>
+
+          <div class="duration-badge-wrap">
+            <span class="duration-badge" id="e-duration-badge">مدت: —</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">نوع فعالیت</label>
+            <div class="activity-grid" id="e-activity-grid">
+              <button type="button" class="activity-btn" data-value="study"><span class="activity-btn__icon">📖</span><span class="activity-btn__label">مطالعه</span></button>
+              <button type="button" class="activity-btn" data-value="review"><span class="activity-btn__icon">🔁</span><span class="activity-btn__label">مرور</span></button>
+              <button type="button" class="activity-btn" data-value="test"><span class="activity-btn__icon">📝</span><span class="activity-btn__label">آزمون</span></button>
+              <button type="button" class="activity-btn" data-value="exam"><span class="activity-btn__icon">🏆</span><span class="activity-btn__label">امتحان</span></button>
+            </div>
+            <span class="field-error" id="e-err-activity"></span>
+          </div>
+
+          <div class="field-group hidden" id="e-testcount-group">
+            <label class="field-label" for="e-testcount">تعداد سؤال</label>
+            <input class="field-input" type="number" id="e-testcount" min="0" max="9999" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="e-note">یادداشت</label>
+            <textarea class="field-textarea" id="e-note" rows="3" maxlength="500"></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal__footer">
+          <button class="btn btn--ghost" id="edit-modal-cancel">انصراف</button>
+          <button class="btn btn--primary" id="edit-modal-save">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            ذخیره
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════════════════
+         DELETE CONFIRM MODAL
+    ════════════════════════════════════════════ -->
+    <div class="modal-backdrop hidden" id="delete-modal-backdrop">
+      <div class="modal modal--sm" id="delete-modal" role="dialog" aria-modal="true">
+        <div class="modal__header">
+          <h3 class="modal__title">حذف جلسه</h3>
+        </div>
+        <div class="modal__body">
+          <p class="modal__confirm-text">آیا از حذف این جلسه مطمئنی؟ این عمل قابل بازگشت نیست.</p>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--ghost" id="delete-modal-cancel">انصراف</button>
+          <button class="btn btn--danger" id="delete-modal-confirm">حذف</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── BOTTOM NAVIGATION ── -->
+    <nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="ناوبری اصلی">
+
+      <button class="nav-item nav-item--active" data-tab="dashboard" aria-label="داشبورد">
+        <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span class="nav-item__label">داشبورد</span>
+        <span class="nav-item__indicator"></span>
+      </button>
+
+      <button class="nav-item" data-tab="planner" aria-label="برنامه‌ریز">
+        <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span class="nav-item__label">برنامه</span>
+        <span class="nav-item__indicator"></span>
+      </button>
+
+      <button class="nav-item nav-item--fab" data-tab="add" aria-label="ثبت جلسه">
+        <span class="fab-ring">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </span>
+        <span class="nav-item__label">ثبت</span>
+      </button>
+
+      <button class="nav-item" data-tab="analysis" aria-label="تحلیل">
+        <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span class="nav-item__label">تحلیل</span>
+        <span class="nav-item__indicator"></span>
+      </button>
+
+      <button class="nav-item" data-tab="history" aria-label="تاریخچه">
+        <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span class="nav-item__label">تاریخچه</span>
+        <span class="nav-item__indicator"></span>
+      </button>
+
+      <button class="nav-item" data-tab="report" aria-label="گزارش">
+        <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span class="nav-item__label">گزارش</span>
+        <span class="nav-item__indicator"></span>
+      </button>
+
+    </nav>
+
+    <!-- ═══════════════════════════════════════════
+         PLANNER TASK DELETE CONFIRM
+    ════════════════════════════════════════════ -->
+    <div class="modal-backdrop hidden" id="task-delete-modal-backdrop">
+      <div class="modal modal--sm" role="dialog" aria-modal="true">
+        <div class="modal__header">
+          <h3 class="modal__title">حذف وظیفه</h3>
+        </div>
+        <div class="modal__body">
+          <p class="modal__confirm-text">آیا از حذف این وظیفه مطمئنی؟</p>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--ghost" id="task-delete-modal-cancel">انصراف</button>
+          <button class="btn btn--danger" id="task-delete-modal-confirm">حذف</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-shell -->
+
+  <!-- Chart.js (offline-ready: serve locally or via CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- ES Module entry point -->
+  <script type="module" src="main.js"></script>
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('[SW] Registered, scope:', reg.scope))
+          .catch(err => console.warn('[SW] Registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
